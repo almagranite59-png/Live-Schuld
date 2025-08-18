@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body { 
+        padding: 0;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container { 
+        max-width: 500px; 
+        width: 90%;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .header h2 {
+        color: #4a5568;
+        font-size: 2rem;
+        margin: 0 0 0.5rem 0;
+        font-weight: 700;
+      }
+      .header p {
+        color: #718096;
+        margin: 0;
+        font-size: 1rem;
+      }
+      .version-badge {
+        display: inline-block;
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .address-box { 
+        background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        color: white;
+        border: none;
+        padding: 1.5rem; 
+        border-radius: 15px; 
+        margin-bottom: 2rem; 
+        word-wrap: break-word;
+        font-size: 1.1rem;
+        box-shadow: 0 8px 16px rgba(78, 205, 196, 0.3);
+      }
+      .address-box strong {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        opacity: 0.9;
+      }
+      .form-group { 
+        margin-bottom: 1.5rem; 
+      }
+      label { 
+        display: block; 
+        font-weight: 600; 
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+        font-size: 0.95rem;
+      }
+      input[type="text"], input[type="email"], input[type="tel"] { 
+        width: 100%; 
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+        background: rgba(255,255,255,0.8);
+      }
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-1px);
+      }
+      .submit-btn { 
+        width: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 1.25rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+      }
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+      }
+      .submit-btn:disabled {
+        background: #a0aec0;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      #status { 
+        margin-top: 1.5rem; 
+        text-align: center; 
+        font-weight: 600;
+        padding: 1rem;
+        border-radius: 12px;
+        display: none;
+      }
+      .status-loading {
+        background: linear-gradient(45deg, #ffeaa7, #fdcb6e);
+        color: #2d3436;
+        border: none;
+      }
+      .status-success {
+        background: linear-gradient(45deg, #00b894, #00cec9);
+        color: white;
+        border: none;
+      }
+      .status-error {
+        background: linear-gradient(45deg, #e17055, #d63031);
+        color: white;
+        border: none;
+      }
+      .new-design-indicator {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 1000;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NEW DESIGN INDICATOR -->
+    <div class="new-design-indicator">
+      ✨ NEW VERSION 2.0
+    </div>
+    
+    <div class="container">
+      <div class="header">
+        <div class="version-badge">🎉 Rebuilt System</div>
+        <h2>🚗 Send ETA to Customer</h2>
+        <p>New clean interface - notify customer you're on your way</p>
+      </div>
+
+      <div class="address-box">
+        <strong>📍 Destination:</strong><br>
+        <span id="customerAddress"><?= params.addr || 'Loading address...' ?></span>
+      </div>
+
+      <form id="etaForm" method="POST">
+        <input type="hidden" name="eventId" value="<?= params.eventId || '' ?>">
+        <input type="hidden" name="addr" value="<?= params.addr || '' ?>">
+        <input type="hidden" name="cust" value="<?= params.cust || '' ?>">
+        <input type="hidden" name="eventLink" value="<?= params.eventLink || '' ?>">
+        <input type="hidden" name="originLat" id="originLat" value="">
+        <input type="hidden" name="originLng" id="originLng" value="">
+
+        <div class="form-group">
+          <label for="ownerName">Your Name *</label>
+          <input type="text" id="ownerName" name="ownerName" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="ownerPhone">Your Phone Number *</label>
+          <input type="tel" id="ownerPhone" name="ownerPhone" placeholder="(555) 123-4567" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="ownerEmail">Your Email (optional)</label>
+          <input type="email" id="ownerEmail" name="ownerEmail" placeholder="your.email@example.com">
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+          📤 Send ETA Now
+        </button>
+      </form>
+      
+      <div id="status"></div>
+    </div>
+
+    <script>
+      console.log('🚀 ETA Form loaded');
+      console.log('Parameters:', {
+        eventId: "<?= params.eventId || '' ?>",
+        addr: "<?= params.addr || '' ?>",
+        cust: "<?= params.cust || '' ?>",
+        eventLink: "<?= params.eventLink || '' ?>"
+      });
+
+      const form = document.getElementById('etaForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const statusDiv = document.getElementById('status');
+
+      // Load saved installer details
+      document.addEventListener('DOMContentLoaded', function() {
+        const nameInput = document.getElementById('ownerName');
+        const phoneInput = document.getElementById('ownerPhone');
+        const emailInput = document.getElementById('ownerEmail');
+
+        // Load from localStorage
+        nameInput.value = localStorage.getItem('installerName') || '';
+        phoneInput.value = localStorage.getItem('installerPhone') || '';
+        emailInput.value = localStorage.getItem('installerEmail') || '';
+
+        // Try to capture current location for accurate ETA (non-blocking)
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(function(pos) {
+            try {
+              document.getElementById('originLat').value = String(pos.coords.latitude || '');
+              document.getElementById('originLng').value = String(pos.coords.longitude || '');
+              console.log('📍 Location captured for ETA:', pos.coords.latitude, pos.coords.longitude);
+            } catch (e) { console.warn('Geolocation set error', e); }
+          }, function(err) {
+            console.warn('Geolocation denied/unavailable:', err && err.message);
+          }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 8000 });
+        }
+      });
+
+      // Handle form submission
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log('📝 Form submitted');
+
+        const formData = new FormData(form);
+        const nameInput = document.getElementById('ownerName');
+        const phoneInput = document.getElementById('ownerPhone');
+        const emailInput = document.getElementById('ownerEmail');
+
+        // Validation
+        if (!nameInput.value.trim() || !phoneInput.value.trim()) {
+          showStatus('Please enter your name and phone number.', 'error');
+          return;
+        }
+
+        // Save to localStorage for next time
+        localStorage.setItem('installerName', nameInput.value);
+        localStorage.setItem('installerPhone', phoneInput.value);
+        localStorage.setItem('installerEmail', emailInput.value);
+
+        // Show loading
+        submitBtn.disabled = true;
+        submitBtn.textContent = '📤 Sending...';
+        showStatus('Sending ETA message...', 'loading');
+
+        // Use google.script.run for reliable server communication
+        const submissionData = {
+          eventId: formData.get('eventId'),
+          addr: formData.get('addr'),
+          cust: formData.get('cust'),
+          eventLink: formData.get('eventLink'),
+          ownerName: formData.get('ownerName'),
+          ownerPhone: formData.get('ownerPhone'),
+          ownerEmail: formData.get('ownerEmail'),
+          originLat: formData.get('originLat'),
+          originLng: formData.get('originLng')
+        };
+
+        console.log('📤 Submitting via google.script.run:', submissionData);
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            console.log('✅ Success response:', response);
+            if (response.ok) {
+              showStatus(`✅ ETA sent successfully! Estimated arrival: ${response.eta}`, 'success');
+              setTimeout(() => {
+                window.close();
+              }, 3000);
+            } else {
+              showStatus(`❌ Error: ${response.error}`, 'error');
+              resetForm();
+            }
+          })
+          .withFailureHandler(function(error) {
+            console.error('❌ Server error:', error);
+            showStatus(`❌ Server error: ${error.message}`, 'error');
+            resetForm();
+          })
+          .processEtaSubmission(submissionData);
+      });
+
+      function showStatus(message, type) {
+        statusDiv.textContent = message;
+        statusDiv.className = `status-${type}`;
+        statusDiv.style.display = 'block';
+      }
+
+      function resetForm() {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📤 Send ETA Now';
+      }
+    </script>
+  </body>
+</html>
