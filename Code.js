@@ -119,6 +119,36 @@ function onFormSubmit(e) {
 
     const result = createAssets_({ data, submissionTimestamp: new Date() });
     writeBack_({ sheet, row, headers, result });
+    
+    // NEW: Create QuickBooks estimate
+    try {
+      console.log('🚀 Creating QuickBooks estimate for form submission');
+      const quickbooksResult = processFormSubmissionForQuickBooks({
+        ...data,
+        eventId: result.eventId
+      });
+      
+      console.log('✅ QuickBooks estimate created:', quickbooksResult);
+      
+      // Update spreadsheet with QuickBooks info
+      updateSpreadsheetWithQuickBooksInfo(result.eventId, {
+        customerId: quickbooksResult.customerId,
+        estimateId: quickbooksResult.estimateId,
+        amount: quickbooksResult.amount,
+        status: 'Estimate Created'
+      });
+      
+    } catch (qbError) {
+      console.error('❌ QuickBooks estimate creation failed:', qbError);
+      
+      // Update spreadsheet with QuickBooks error
+      updateSpreadsheetWithQuickBooksInfo(result.eventId, {
+        status: 'Estimate Failed',
+        error: qbError.message
+      });
+      
+      // Don't fail the entire form submission - just log the QuickBooks error
+    }
   } catch (err) {
     const sheet = e && e.range ? e.range.getSheet() : SpreadsheetApp.getActiveSheet();
     const row = e && e.range ? e.range.getRow() : null;
@@ -978,6 +1008,19 @@ function writeBack_({ sheet, row, headers, result }) {
   safeWriteCell_(sheet, row, findHeader_(headers, HEADER_PATTERNS.onTheWay),  result.onTheWayLink || '');
   safeWriteCell_(sheet, row, findHeader_(headers, HEADER_PATTERNS.status),    result.status);
   safeWriteCell_(sheet, row, findHeader_(headers, HEADER_PATTERNS.error),     '');
+}
+
+/**** ===================== SHEET HELPERS ===================== ****/
+function ensureColumns_(sheet) {
+  const headers = getHeaders_(sheet);
+  let changed = false;
+  REQUIRED_COLUMNS.forEach(({key,label}) => {
+    if (findHeader_(headers, HEADER_PATTERNS[key]) < 0) {
+      headers.push(label);
+      changed = true;
+    }
+  });
+  if (changed) sheet.getRange(1,1,1,headers.length).setValues([headers]);
 }
 
 /**** ===================== GENERAL HELPERS ===================== ****/
