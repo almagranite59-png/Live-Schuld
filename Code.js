@@ -1010,19 +1010,6 @@ function writeBack_({ sheet, row, headers, result }) {
   safeWriteCell_(sheet, row, findHeader_(headers, HEADER_PATTERNS.error),     '');
 }
 
-/**** ===================== SHEET HELPERS ===================== ****/
-function ensureColumns_(sheet) {
-  const headers = getHeaders_(sheet);
-  let changed = false;
-  REQUIRED_COLUMNS.forEach(({key,label}) => {
-    if (findHeader_(headers, HEADER_PATTERNS[key]) < 0) {
-      headers.push(label);
-      changed = true;
-    }
-  });
-  if (changed) sheet.getRange(1,1,1,headers.length).setValues([headers]);
-}
-
 /**** ===================== GENERAL HELPERS ===================== ****/
 function getRowDataByEventId_(eventId) {
   console.log('Looking up row data for eventId:', eventId);
@@ -1450,7 +1437,7 @@ function sendEmailNotification_(custPhone, etaText, ownerName, ownerPhone, owner
 }
 
 // Build the approved SMS message with spacing and dual sections
-function buildProfessionalEtaMessage_({ etaText, ownerName }) {
+function buildProfessionalEtaMessage_({ etaText, ownerName, includeSafety = true, breakdown = null }) {
   const brand = 'Alma Granite Team';
   const truck = '🚚';
   const hammer = '🔨';
@@ -1459,15 +1446,30 @@ function buildProfessionalEtaMessage_({ etaText, ownerName }) {
   const lines = [
     `${brand} ${truck}${hammer}${who}`,
     `On the way — ETA ~${etaText}.`,
-    '',
+    ''
+  ];
+
+  // Add breakdown if provided
+  if (breakdown) {
+    lines.push(`⏱️ ETA breakdown: ${breakdown.driveMinutes} min drive + ${breakdown.paddingMinutes} min buffer`);
+    lines.push('');
+  }
+
+  lines.push(
     '📏 Measurement (if scheduled):',
     'Please clear everything off the counters and have all cutouts ready (sink, cooktop, etc.).',
-    '',
-    '🛠️ Installation (if scheduled):',
-    'Please secure pets and keep a clear path to the counters.',
-    '',
-    'Reply if you need anything.'
-  ];
+    ''
+  );
+
+  if (includeSafety) {
+    lines.push(
+      '🛠️ Installation (if scheduled):',
+      'Please secure pets and keep a clear path to the counters.',
+      ''
+    );
+  }
+
+  lines.push('Reply if you need anything.');
 
   const msg = lines.join('\n');
   return msg.length > 480 ? msg.slice(0, 477) + '…' : msg;
